@@ -1,0 +1,30 @@
+[package]
+name = "wifi-zero"
+version = "5.0.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Vigilancia de la red local: un binario en el Pi, el panel en el teléfono"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = "0.7"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive"] }
+hmac = "0.12"
+rusqlite = { version = "0.32", features = ["bundled", "backup"] }
+scrypt = "0.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time", "sync", "net", "io-util"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[dev-dependencies]
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

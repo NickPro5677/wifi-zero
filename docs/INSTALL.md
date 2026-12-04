@@ -1,15 +1,14 @@
-# Instalación — híbrido Pi/PC + PWA (recomendado)
+# Instalación — híbrido Pi/PC + PWA (v5, binario Rust)
 
-El **cerebro** corre en Linux (Debian / Ubuntu / Raspberry Pi OS). El
-**teléfono solo abre el panel** (navegador → PWA). Termux queda documentado
-al final como camino opcional/legado.
+El **cerebro** es el binario `wifi-zero` en Linux (Debian / Ubuntu / Raspberry Pi OS).
+El **teléfono solo abre el panel** (navegador → PWA).
 
 ## Checklist first-run (Pi + teléfono)
 
 | # | Paso | Verificación |
 |---|------|----------------|
-| 1 | `apt install python3 nmap iproute2 curl` | `python3 --version`, `nmap -V`, `ip -br addr` |
-| 2 | Clonar repo y `export WZ_SESSION_SECRET=…` | `echo "$WZ_SESSION_SECRET" \| wc -c` ~65 |
+| 1 | `apt install build-essential nmap iproute2 curl pkg-config` y rustup | `rustc --version`, `nmap -V`, `ip -br addr` |
+| 2 | Clonar repo, `cargo build --release` y `export WZ_SESSION_SECRET=…` | `echo "$WZ_SESSION_SECRET" \| wc -c` ~65 |
 | 3 | Arrancar (`./start_all.sh` o systemd) | `logs/supervisor.pid` vivo / `systemctl status wifi-zero` |
 | 4 | Anotar IP LAN del Pi | p. ej. `192.168.1.50` |
 | 5 | En el teléfono: `http://<IP>:8788` → `/setup` | Usuario + contraseña |
@@ -23,32 +22,35 @@ al final como camino opcional/legado.
 
 ```sh
 sudo apt update
-sudo apt install -y python3 nmap iproute2 curl git
+sudo apt install -y build-essential pkg-config nmap iproute2 curl git
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-No hace falta `pip`. `nmap` aporta el OUI (`/usr/share/nmap/nmap-mac-prefixes`).
+`nmap` aporta el OUI (`/usr/share/nmap/nmap-mac-prefixes`).
 
-## 2. Clonar y secreto de sesión
+## 2. Clonar, compilar y secreto de sesión
 
 ```sh
 cd ~
 git clone https://github.com/NickPro5677/wifi-zero.git
 cd wifi-zero
+cargo build --release
 
 mkdir -p ~/.wifi-zero
-python3 -c "import secrets; print(secrets.token_hex(32))" > ~/.wifi-zero/session_secret
+openssl rand -hex 32 > ~/.wifi-zero/session_secret
 chmod 600 ~/.wifi-zero/session_secret
 echo 'export WZ_SESSION_SECRET="$(cat ~/.wifi-zero/session_secret)"' >> ~/.bashrc
 export WZ_SESSION_SECRET="$(cat ~/.wifi-zero/session_secret)"
+export WZ_HOME="$PWD"
 ```
 
-Sin `WZ_SESSION_SECRET`, cada reinicio invalida el login (HMAC nuevo).
+Sin `WZ_SESSION_SECRET` (o `WZ_SESSION_SECRET_FILE`), cada reinicio invalida el login.
 
 ## 3. Arranque manual
 
 ```sh
 ./start_all.sh
-# o: python3 -m core
+# o: ./target/release/wifi-zero
 ```
 
 Abre en el Pi `http://127.0.0.1:8788` o, desde el teléfono (tras setup con
@@ -57,26 +59,18 @@ bind LAN), `http://<IP-del-Pi>:8788`.
 ## 4. systemd (recomendado en Pi)
 
 Hay una unidad de ejemplo en [`deploy/wifi-zero.service`](../deploy/wifi-zero.service).
-
-Resumen:
+Compila antes (`cargo build --release`) para que exista
+`/opt/wifi-zero/target/release/wifi-zero`. El secreto va en
+`/etc/wifi-zero/session_secret` y el proceso lo lee con
+`WZ_SESSION_SECRET_FILE`.
 
 ```sh
-sudo useradd -r -s /usr/sbin/nologin -d /opt/wifi-zero wifi-zero || true
-sudo mkdir -p /opt/wifi-zero /etc/wifi-zero
-sudo rsync -a --exclude .git ./ /opt/wifi-zero/
-sudo chown -R wifi-zero:wifi-zero /opt/wifi-zero
-
-sudo install -m 600 /dev/null /etc/wifi-zero/session_secret
-python3 -c "import secrets; print(secrets.token_hex(32))" \
-  | sudo tee /etc/wifi-zero/session_secret >/dev/null
-sudo chown wifi-zero:wifi-zero /etc/wifi-zero/session_secret
-
-# Edita WorkingDirectory/User si hace falta, luego:
-sudo cp /opt/wifi-zero/deploy/wifi-zero.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now wifi-zero
-sudo systemctl status wifi-zero
+openssl rand -hex 32 | sudo tee /etc/wifi-zero/session_secret >/dev/null
 ```
+
+El resto del checklist (usuario de sistema, `systemctl enable`) está comentado
+en la propia unidad.
+
 
 ## 5. Teléfono = cliente PWA
 
@@ -103,12 +97,14 @@ herramientas) en un teléfono con Termux:API + permisos.
 ## Termux (opcional / legado)
 
 Úsalo solo si quieres el cerebro en el Android. El camino principal es Pi+PWA.
+Hay que poder compilar Rust dentro de Termux (`pkg install rust`) o copiar un
+binario ya construido para esa arquitectura.
 
 ### Paquetes
 
 ```sh
 pkg update
-pkg install python nmap termux-api termux-services curl
+pkg install rust nmap termux-api termux-services curl
 ```
 
 Instala la app **Termux:API**. Permisos: ubicación + Wi‑Fi cercanas (Android 13+).
@@ -117,6 +113,7 @@ Instala la app **Termux:API**. Permisos: ubicación + Wi‑Fi cercanas (Android 
 
 ```sh
 cd ~/wifi-zero
+cargo build --release
 # mismo WZ_SESSION_SECRET que arriba
 ./start_all.sh
 # Abre http://127.0.0.1:8788 → /setup
@@ -126,13 +123,12 @@ cd ~/wifi-zero
 
 Preferible migrar a systemd en un Pi. Si permaneces en Termux:
 
-`~/.termux/boot/wifi-zero.sh` → `bash scripts/watchdog.sh` (ver historial del repo
-o comentarios en `scripts/watchdog.sh`).
+`~/.termux/boot/wifi-zero.sh` → `bash scripts/watchdog.sh`.
 
 ---
 
 ## Notas
 
-- **Zero pip**: CI y local usan `unittest` stdlib.
-- Recuperación de contraseña (legado): `python3 scripts/set_password.py`.
+- La CI ejecuta `cargo test`.
+- La contraseña se cambia en el panel (Ajustes) o en `/setup` la primera vez.
 - Checks: `./checks.sh` o panel → Sistema → Checks (Termux:API marcado opcional en Linux).

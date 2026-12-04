@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.0.0] - runtime en Rust
+### Arquitectura
+- El cerebro pasa de Python a un binario Rust (`wifi-zero`). El panel PWA, el puerto 8788 y el esquema SQLite no cambian: una `data/wifi.db` de la v4 se abre igual.
+- Módulos separados: `config`, `db`, `auth`, `rules`, `threat`, `scanner`, `monitor`, `supervisor`, `http`.
+- Contraseñas scrypt y tokens HMAC con el mismo formato que la v4 (el separador del token sigue siendo NUL).
+- `wifi-zero report`, `backup` y `check` sustituyen los scripts de Python.
+- El barrido LAN usa el prefijo real de la interfaz entre /20 y /30. Si la red es más grande, se queda en la /24 del propio host.
+
 ## [4.2.0] - híbrido Pi/PC + PWA
 ### Arquitectura
 - Runtime **primario**: Linux (Debian/Ubuntu/Raspberry Pi OS). El teléfono

@@ -1,4 +1,4 @@
-/* wifi-zero 4.0 — PWA control plane */
+/* wifi-zero 5.0 — PWA control plane */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const token = () => localStorage.getItem("wz_token") || "";
@@ -143,7 +143,7 @@ function renderOps() {
     <span class="pill">monitor ${h.monitor_running ? "ON" : "OFF"}</span>
     <span class="pill">bat ${h.battery_pct != null ? h.battery_pct + "%" : "?"} ${h.charging ? "cargando" : ""}</span>
     <span class="pill">último ${fmtWhen(h.last_run)}</span>
-    <span class="pill">app ${esc(h.app_version || "4.1")}</span>
+    <span class="pill">app ${esc(h.app_version || "5.0")}</span>
     ${mode === "offline_wifi" && backoff ? `<span class="pill">reintento ${backoff}s (#${streak})</span>` : ""}`;
 }
 
@@ -404,7 +404,7 @@ function renderHealth() {
   const bat = h.battery_pct != null ? `${h.battery_pct}%${h.charging ? " ⚡" : ""}` : "bat ?";
   $("#healthBox").innerHTML = `${mon}<br>${bat}<br>último: ${fmtWhen(h.last_run)}`;
   $("#liveDot").classList.toggle("off", !(h.monitor_running || h.monitor_pid));
-  $("#ver").textContent = "v4 · schema " + (state.stats.version || "?");
+  $("#ver").textContent = "v5 · schema " + (state.stats.version || "?");
 }
 
 function paint() {
