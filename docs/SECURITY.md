@@ -15,7 +15,7 @@ Usa esto **solo en redes de tu propiedad o con autorización** escrita.
 
 ## Modelo de amenazas del panel (v4)
 
-- Arranque: `python3 -m core` / `./start_all.sh` / systemd.
+- Arranque: `wifi-zero` / `./start_all.sh` / systemd.
 - First-run en `/setup` obliga a crear contraseña.
 - `panel.auth = true` + password scrypt.
 - **Bind por defecto: `127.0.0.1`**. En Pi + PWA el wizard recomienda
@@ -41,8 +41,7 @@ Recomendación (híbrido Pi + teléfono):
 4. En Termux (legado), `127.0.0.1` sigue siendo lo más seguro si el panel solo
    se usa en el mismo dispositivo.
 
-No hay TLS embebido en el proceso (stdlib: superficie mínima). Documentamos el
-riesgo en lugar de fingir HTTPS incompleto.
+No hay TLS embebido en el proceso. Documentamos el riesgo en lugar de fingir HTTPS incompleto.
 
 ## Sesiones y `WZ_SESSION_SECRET`
 

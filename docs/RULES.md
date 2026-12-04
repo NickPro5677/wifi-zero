@@ -1,6 +1,6 @@
 # Reglas de detección
 
-Motor en `core/rules.py`. Cada regla tiene un **cooldown** (segundos) por
+Motor en `src/rules.rs`. Cada regla tiene un **cooldown** (segundos) por
 entidad (IP/MAC/BSSID), para evitar saturar de eventos.
 
 | Regla | Nivel | Cooldown | Detecta |
@@ -33,8 +33,7 @@ confiables no generan `new_host` crítico; los no confiables lo generan como `cr
 ## Cooldown
 
 El cooldown evita spam: para la misma entidad y regla, depende de `COOLDOWNS`
-en `core/rules.py`. Se puede tunear sin tocar código editando el diccionario
-(al recargar el módulo).
+en `src/rules.rs`.
 
 ## Silenciar reglas (v4)
 
